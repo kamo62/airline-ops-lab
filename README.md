@@ -31,7 +31,7 @@ The 10:00 arrival is outside the closure window. It still queues behind the two 
 
 ## Worldwide airport catalogue
 
-The [OurAirports snapshot](data/ourairports/README.md) contains 86,475 airport and airfield records and 49,938 landing-surface records, with country and region lookups. Use it to select airports and look up real locations when designing new scenarios. The CLI runs the supplied synthetic timetable and can be run offline without reading the catalogue.
+The [airport catalogue](data/ourairports/README.md) lists airport names, known runway counts, reported passenger traffic and confirmed airline examples. Use it to size new scenarios. The CLI runs the supplied synthetic timetable offline.
 
 ## Model and extension points
 
