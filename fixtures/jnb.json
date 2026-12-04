@@ -1,0 +1,23 @@
+{
+  "hub": "JNB",
+  "arrival_separation": 5,
+  "minimum_turnaround": 35,
+  "closure": { "airport": "JNB", "start": 540, "end": 600 },
+  "airports": [
+    { "id": "JNB", "name": "Johannesburg", "lat": -26.13, "lon": 28.24 },
+    { "id": "CPT", "name": "Cape Town", "lat": -33.97, "lon": 18.60 },
+    { "id": "NBO", "name": "Nairobi", "lat": -1.32, "lon": 36.93 },
+    { "id": "DXB", "name": "Dubai", "lat": 25.25, "lon": 55.36 },
+    { "id": "LHR", "name": "London Heathrow", "lat": 51.47, "lon": -0.45 }
+  ],
+  "flights": [
+    { "id": "F01", "aircraft": "AC-01", "from": "CPT", "to": "JNB", "scheduled_departure": 435, "scheduled_arrival": 550 },
+    { "id": "F02", "aircraft": "AC-02", "from": "NBO", "to": "JNB", "scheduled_departure": 320, "scheduled_arrival": 560 },
+    { "id": "F03", "aircraft": "AC-01", "from": "JNB", "to": "DXB", "scheduled_departure": 600, "scheduled_arrival": 1050 },
+    { "id": "F04", "aircraft": "AC-03", "from": "JNB", "to": "LHR", "scheduled_departure": 620, "scheduled_arrival": 1280 },
+    { "id": "F06", "aircraft": "AC-04", "from": "DXB", "to": "JNB", "scheduled_departure": 120, "scheduled_arrival": 600 }
+  ],
+  "connections": [
+    { "inbound": "F02", "outbound": "F04", "passengers": 24, "minimum_connection": 30 }
+  ]
+}
