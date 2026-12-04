@@ -29,6 +29,10 @@ The CLI writes one JSON object to standard output. It includes the hub, route en
 
 The 10:00 arrival is outside the closure window. It still queues behind the two earlier arrivals. The first fixture also demonstrates that a missed connection can occur on a flight that departs on time.
 
+## Worldwide airport catalogue
+
+The [OurAirports snapshot](data/ourairports/README.md) contains 86,475 airport and airfield records and 49,938 landing-surface records, with country and region lookups. Use it to select airports and look up real locations when designing new scenarios. The CLI runs the supplied synthetic timetable and can be run offline without reading the catalogue.
+
 ## Model and extension points
 
 - `fixtures/jnb.json` defines the schedule, the closure, arrival spacing, turnaround time and connecting passenger groups. Times are integer minutes from UTC midnight. Scheduled events fit within one day. Simulated delays can carry events into the next day.
