@@ -1,0 +1,57 @@
+# Worldwide airport catalogue
+
+This snapshot includes every airport and landing-surface record in the OurAirports release committed on 4 December 2026 at 02:53 UTC, pinned to `a61474221b74d1acec6871f8fd18303127723c98`. The archives contain the original UTF-8 CSV bytes with their original headers, blank values and line endings. [Pinned release](https://github.com/davidmegginson/ourairports-data/tree/a61474221b74d1acec6871f8fd18303127723c98)
+
+OurAirports releases its data to the public domain. Its original notice is included in [LICENSE](LICENSE). Airline Ops Lab's own code is available under the [MIT Licence](../../LICENSE). [Source terms](https://ourairports.com/data/)
+
+| File | Records | Contents |
+| --- | ---: | --- |
+| [airports.csv.xz](airports.csv.xz) | 86,475 | Airport type, names, coordinates, elevation, municipality, codes, scheduled-service flag, references and keywords |
+| [runways.csv.xz](runways.csv.xz) | 49,938 | Runways, helipads and other landing surfaces, with dimensions, surface, flags and runway-end details where supplied |
+| [countries.csv.xz](countries.csv.xz) | 249 | Country and territory lookups |
+| [regions.csv.xz](regions.csv.xz) | 3,987 | Administrative region lookups |
+
+The airport rows span 247 country or territory codes. Of these rows, 4,338 are flagged as having scheduled service. The airport file includes closed facilities, small airfields, heliports, seaplane bases and balloonports. The catalogue reflects what OurAirports has recorded. Runway rows cover 42,486 airports, and 77,421 airport rows have an empty IATA code. Treat blank fields as unknown and use the data for simulation reference. [Upstream field definitions](https://ourairports.com/help/data-dictionary.html)
+
+## Join records and build fixtures
+
+- Use the airport `id` for a persistent internal reference and `ident` for a human-readable cross-reference. `iata_code` and `icao_code` are optional. The simulator's existing fixture labels use IATA codes for its five airports.
+- Join `runways.airport_ref` to `airports.id`. `runways.airport_ident` can cross-check the join. Join the airport's `iso_country` and `iso_region` to the corresponding lookup table's `code`.
+- Coordinates are decimal degrees. Elevations and landing-surface dimensions are in feet. The scheduled-service flag describes the facility. A scenario still needs its own flight timetable, airport capacity, closure window, gate assumptions and turnaround rules.
+
+| Fixture code | OurAirports `id` | `ident` | Airport | Landing-surface rows |
+| --- | ---: | --- | --- | ---: |
+| JNB | 31055 | FAOR | O.R. Tambo International Airport | 2 |
+| CPT | 2775 | FACT | Cape Town International Airport | 2 |
+| NBO | 3206 | HKJK | Jomo Kenyatta International Airport | 1 |
+| DXB | 5235 | OMDB | Dubai International Airport | 2 |
+| LHR | 2434 | EGLL | London Heathrow Airport | 2 |
+
+The existing [JNB fixture](../../fixtures/jnb.json) uses a single simulated arrival runway. Use the catalogue records to design the next two-runway fixture, then write down its expected queue and arrival order before adding capacity rules.
+
+## Read and verify the snapshot
+
+From this directory, run `xz -dk airports.csv.xz` to extract one file, or use Python's standard library to read rows directly. The following also verifies the SHA-256 of every decompressed file against [SHA256SUMS](SHA256SUMS).
+
+```sh
+python3 - <<'PY'
+import csv
+import hashlib
+import lzma
+from pathlib import Path
+
+for line in Path('SHA256SUMS').read_text().splitlines():
+    expected, name = line.split()
+    with lzma.open(name + '.xz', 'rb') as file:
+        actual = hashlib.sha256(file.read()).hexdigest()
+    if actual != expected:
+        raise SystemExit(f'Checksum mismatch for {name}')
+
+with lzma.open('airports.csv.xz', 'rt', encoding='utf-8', newline='') as file:
+    for airport in csv.DictReader(file):
+        if airport['iata_code'] == 'JNB':
+            print(airport['ident'], airport['name'], airport['latitude_deg'], airport['longitude_deg'])
+PY
+```
+
+When updating the catalogue, download all four files from one new upstream commit. Verify each raw file against its upstream Git blob, then record the new commit, raw hashes, row counts and any unresolved joins. This snapshot had no unresolved airport-to-country, airport-to-region or runway-to-airport references.
